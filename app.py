@@ -85,7 +85,11 @@ HTML = f"""<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Test Railway 2</title>
+<title>Test Railway 3</title>
+<link rel="manifest" href="/static/manifest.json">
+<meta name="theme-color" content="#16324f">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<link rel="icon" href="/static/icon-192.png">
 <style>
 {CSS}
 </style>
