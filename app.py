@@ -3,9 +3,35 @@ Servicio minimo para probar si Railway esta cortando las respuestas HTML.
 Version 2: ahora con el MISMO css que la app real, mas emojis y letras con
 tilde/enie, para ver si eso es lo que dispara el corte.
 """
-from flask import Flask
+import functools
+import secrets
+
+from flask import Flask, Response, request
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 app = Flask(__name__)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
+
+DASHBOARD_USER = "test"
+DASHBOARD_PASSWORD = "test1234"
+
+
+def requiere_login(vista):
+    @functools.wraps(vista)
+    def envoltorio(*args, **kwargs):
+        auth = request.authorization
+        credenciales_ok = (
+            auth
+            and secrets.compare_digest(auth.username, DASHBOARD_USER)
+            and secrets.compare_digest(auth.password, DASHBOARD_PASSWORD)
+        )
+        if not credenciales_ok:
+            return Response(
+                "Acceso restringido.", 401,
+                {"WWW-Authenticate": 'Basic realm="Panel de prueba"'},
+            )
+        return vista(*args, **kwargs)
+    return envoltorio
 
 CSS = """
   :root {
@@ -116,6 +142,7 @@ HTML = f"""<!doctype html>
 
 
 @app.route("/")
+@requiere_login
 def home():
     return HTML
 
