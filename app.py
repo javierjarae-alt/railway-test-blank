@@ -103,7 +103,8 @@ RECLAMOS = [
 ]
 
 FILAS = "\n".join(
-    f'<div class="franja"><b>{edif}</b> — {resp}: {texto}</div>'
+    f'<div class="franja"><b>{edif}</b> — {resp}: {texto} (#{i})</div>'
+    for i in range(150)
     for edif, resp, texto in RECLAMOS
 )
 
